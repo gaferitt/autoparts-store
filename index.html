@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AutoParts Store — Подбор автозапчастей по VIN за 60 секунд</title>
+<meta name="description" content="Интернет-магазин автозапчастей с умным подбором по VIN-коду, маркам и моделям. Оригинал и аналоги в наличии, доставка по Казахстану." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+<!-- ===================== TOP BAR ===================== -->
+<div class="topbar">
+  <div class="wrap">
+    <div class="topbar__links">
+      <span>☎ +7 (700) 123-45-67</span>
+      <span>Алматы · Астана · доставка по РК</span>
+    </div>
+    <div class="topbar__links">
+      <span>Пн–Сб 9:00–19:00</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== HEADER ===================== -->
+<header class="header">
+  <div class="wrap">
+    <a href="#top" class="logo">
+      <span class="logo__mark">AP</span>
+      <span>AutoParts Store<span class="logo__sub">Запчасти по VIN</span></span>
+    </a>
+    <nav class="nav">
+      <a href="#vin-widget">Подбор по VIN</a>
+      <a href="#catalog">Каталог</a>
+      <a href="#how">Как это работает</a>
+      <a href="#lead">Заявка на подбор</a>
+    </nav>
+    <div class="header__actions">
+      <button class="icon-btn" id="cart-toggle" aria-label="Открыть корзину">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+        <span class="cart-count" id="cart-count">0</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+<!-- ===================== HERO ===================== -->
+<section class="hero">
+  <div class="hero__blueprint" aria-hidden="true"></div>
+  <div class="wrap hero__grid">
+    <div>
+      <span class="eyebrow">Диагностика фитмента · 60 секунд</span>
+      <h1 class="hero__title">Подбор автозапчастей <em>по VIN</em> за 60&nbsp;секунд</h1>
+      <p class="hero__lead">Введите VIN или выберите марку, модель и двигатель — мы покажем только те запчасти, которые точно подойдут именно вашему автомобилю. Без ошибок с фитментом, без лишних звонков.</p>
+      <div class="hero__cta-row">
+        <a href="#vin-widget" class="btn btn--primary">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          Подобрать по VIN
+        </a>
+        <a href="#catalog" class="btn btn--ghost">Смотреть каталог</a>
+      </div>
+      <div class="hero__stats">
+        <div class="stat"><b>42 000+</b><span>SKU в наличии</span></div>
+        <div class="stat"><b>1 800+</b><span>моделей авто в базе</span></div>
+        <div class="stat"><b>98.4%</b><span>точность фитмента</span></div>
+      </div>
+    </div>
+
+    <!-- VIN / selector widget -->
+    <div class="vin-widget" id="vin-widget">
+      <div class="vin-widget__head">
+        <h3>Быстрый подбор</h3>
+      </div>
+      <div class="vin-widget__tabs" role="tablist">
+        <button class="vin-widget__tab active" data-tab="selector" role="tab" aria-selected="true">По марке/модели</button>
+        <button class="vin-widget__tab" data-tab="vin" role="tab" aria-selected="false">По VIN-коду</button>
+      </div>
+
+      <!-- Selector panel -->
+      <div class="vin-widget__panel active" data-panel="selector">
+        <div class="selector-grid">
+          <div class="field">
+            <label for="sel-make">Марка</label>
+            <select id="sel-make">
+              <option value="">Выберите марку</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="sel-model">Модель</label>
+            <select id="sel-model" disabled>
+              <option value="">Сначала марку</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="sel-year">Год выпуска</label>
+            <select id="sel-year" disabled>
+              <option value="">Сначала модель</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="sel-engine">Двигатель</label>
+            <select id="sel-engine" disabled>
+              <option value="">Сначала год</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn--primary btn--block" id="selector-submit">Показать подходящие запчасти</button>
+        <div class="vin-result" id="selector-result"></div>
+      </div>
+
+      <!-- VIN panel -->
+      <div class="vin-widget__panel" data-panel="vin">
+        <div class="field field--vin">
+          <label for="vin-input">VIN-код автомобиля (17 символов)</label>
+          <input type="text" id="vin-input" maxlength="17" placeholder="Напр. JTNBE46K403123456" autocomplete="off" />
+          <div class="field-error" id="vin-error"></div>
+          <div class="field-hint">VIN указан в техпаспорте, на кузове под лобовым стеклом или в стойке водительской двери.</div>
+        </div>
+        <button class="btn btn--primary btn--block" id="vin-submit">Распознать VIN</button>
+        <div class="vin-result" id="vin-result"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== CATEGORIES + CATALOG ===================== -->
+<section class="section" id="catalog">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Каталог</span>
+        <h2>Запчасти по категориям</h2>
+        <p>Оригинал и проверенные аналоги. Фильтруйте по категории, бренду и наличию — цена и остаток обновляются мгновенно.</p>
+      </div>
+    </div>
+
+    <div class="cat-strip" id="cat-strip">
+      <!-- category cards injected by JS -->
+    </div>
+
+    <div class="catalog-toolbar">
+      <div class="search-input">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="text" id="search-input" placeholder="Поиск по названию, артикулу или OEM-номеру..." />
+      </div>
+      <select class="toolbar-select" id="brand-filter">
+        <option value="">Все бренды</option>
+      </select>
+      <select class="toolbar-select" id="sort-select">
+        <option value="name">По названию</option>
+        <option value="price_asc">Сначала дешевле</option>
+        <option value="price_desc">Сначала дороже</option>
+      </select>
+      <label style="display:flex; align-items:center; gap:6px; font-size:13px; color:var(--steel-300);">
+        <input type="checkbox" id="stock-filter" style="width:auto;" /> В наличии
+      </label>
+      <span class="toolbar-count" id="results-count">0 товаров</span>
+    </div>
+
+    <div class="product-grid" id="product-grid">
+      <!-- product cards injected by JS -->
+    </div>
+  </div>
+</section>
+
+<!-- ===================== HOW IT WORKS ===================== -->
+<section class="section section--tight" id="how" style="background: var(--asphalt-900); border-top: 1px solid var(--asphalt-700); border-bottom: 1px solid var(--asphalt-700);">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Процесс</span>
+        <h2>Как это работает</h2>
+      </div>
+    </div>
+    <div class="how-strip">
+      <div class="how-card">
+        <span class="how-card__num">01 / Подбор</span>
+        <h4>Укажите VIN или авто</h4>
+        <p>Система сверяет ваш автомобиль с базой совместимости — вы видите только те детали, которые точно подходят.</p>
+      </div>
+      <div class="how-card">
+        <span class="how-card__num">02 / Заказ</span>
+        <h4>Добавьте в корзину</h4>
+        <p>Сравнивайте бренды и цены, следите за остатками на складе в реальном времени, оформите заказ в пару кликов.</p>
+      </div>
+      <div class="how-card">
+        <span class="how-card__num">03 / Доставка</span>
+        <h4>Получите деталь</h4>
+        <p>Менеджер получает уведомление мгновенно и подтверждает заказ, доставка по Алматы и всей стране.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== VIN LEAD FORM ===================== -->
+<section class="section lead-section" id="lead">
+  <div class="wrap lead-grid">
+    <div class="lead-copy">
+      <span class="eyebrow">Не нашли деталь?</span>
+      <h2>Заявка на VIN-подбор</h2>
+      <p>Если нужной запчасти нет в каталоге или вы не уверены в совместимости — оставьте заявку. Менеджер подберёт деталь вручную по VIN и перезвонит в течение 15 минут.</p>
+      <ul class="lead-list">
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg> Проверка совместимости по официальной базе VIN</li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg> Подбор оригинала и аналогов на выбор</li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg> Ответ менеджера в мессенджер или звонком</li>
+      </ul>
+    </div>
+
+    <form class="lead-form" id="lead-form" novalidate>
+      <div id="lead-form-fields">
+        <div class="field field--vin">
+          <label for="lead-vin">VIN-код *</label>
+          <input type="text" id="lead-vin" maxlength="17" placeholder="17 символов, напр. JTNBE46K403123456" autocomplete="off" required />
+          <div class="field-error" data-error-for="lead-vin"></div>
+        </div>
+        <div class="lead-form__row">
+          <div class="field">
+            <label for="lead-name">Имя *</label>
+            <input type="text" id="lead-name" placeholder="Ваше имя" required />
+            <div class="field-error" data-error-for="lead-name"></div>
+          </div>
+          <div class="field">
+            <label for="lead-phone">Телефон *</label>
+            <input type="tel" id="lead-phone" placeholder="+7 (___) ___-__-__" required />
+            <div class="field-error" data-error-for="lead-phone"></div>
+          </div>
+        </div>
+        <div class="field">
+          <label for="lead-part">Какая деталь нужна?</label>
+          <input type="text" id="lead-part" placeholder="Напр. тормозные колодки передние" />
+        </div>
+        <div class="field">
+          <label for="lead-comment">Комментарий</label>
+          <input type="text" id="lead-comment" placeholder="Необязательно" />
+        </div>
+        <button type="submit" class="btn btn--primary btn--block">Отправить заявку</button>
+      </div>
+
+      <div class="form-success" id="lead-success">
+        <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+        <h4>Заявка принята!</h4>
+        <p>Мы получили ваш VIN и свяжемся с вами в ближайшее время.</p>
+      </div>
+    </form>
+  </div>
+</section>
+</main>
+
+<!-- ===================== FOOTER ===================== -->
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a href="#top" class="logo" style="margin-bottom:12px;"><span class="logo__mark">AP</span><span>AutoParts Store</span></a>
+        <p class="desc">Подбор и продажа автозапчастей по VIN. Оригинал, аналоги, доставка по Казахстану.</p>
+      </div>
+      <div>
+        <h5>Каталог</h5>
+        <ul>
+          <li><a href="#catalog" data-cat-link="engine">Двигатель</a></li>
+          <li><a href="#catalog" data-cat-link="suspension">Подвеска</a></li>
+          <li><a href="#catalog" data-cat-link="brakes">Тормоза</a></li>
+          <li><a href="#catalog" data-cat-link="maintenance">ТО и фильтры</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5>Компания</h5>
+        <ul>
+          <li><a href="#how">Как это работает</a></li>
+          <li><a href="#lead">Заявка на подбор</a></li>
+          <li><a href="#" id="footer-devtools-link">Архитектура проекта</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5>Контакты</h5>
+        <ul>
+          <li>+7 (700) 123-45-67</li>
+          <li>hello@autoparts-store.kz</li>
+          <li>Алматы, ул. Заречная 12</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 AutoParts Store. Демонстрационный проект.</span>
+      <span>Сделано в портфолио — см. панель «Dev Tools»</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ===================== CART DRAWER ===================== -->
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="cart-drawer" aria-label="Корзина">
+  <div class="drawer__head">
+    <h3>Корзина</h3>
+    <button class="drawer__close" id="cart-close" aria-label="Закрыть">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div class="drawer__body" id="cart-body">
+    <div class="drawer__empty" id="cart-empty">Корзина пуста. Добавьте запчасти из каталога.</div>
+  </div>
+  <div class="drawer__footer">
+    <div class="drawer__total"><span>Итого</span><b id="cart-total">0 ₸</b></div>
+    <button class="btn btn--primary btn--block" id="checkout-btn" disabled>Оформить заказ</button>
+  </div>
+</aside>
+
+<!-- ===================== DEV TOOLS / ARCHITECTURE PANEL ===================== -->
+<button class="devtools-toggle" id="devtools-toggle" aria-label="Архитектура проекта" title="Dev Tools / Архитектура">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+</button>
+
+<aside class="devtools-panel" id="devtools-panel" aria-label="Архитектура проекта">
+  <div class="devtools-head">
+    <h3>⚙ Dev Tools <span class="badge">для заказчика</span></h3>
+    <button class="drawer__close" id="devtools-close" aria-label="Закрыть">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div class="devtools-body">
+
+    <div class="devtools-section">
+      <h4>Технологический стек</h4>
+      <span class="chip--layer">Frontend</span>
+      <div class="stack-chips">
+        <span class="chip">HTML5</span><span class="chip">CSS3 (design tokens)</span><span class="chip">Vanilla JS (ES6+)</span>
+      </div>
+      <span class="chip--layer">Backend</span>
+      <div class="stack-chips">
+        <span class="chip">Node.js</span><span class="chip">Express</span><span class="chip">REST API</span>
+      </div>
+      <span class="chip--layer">База данных</span>
+      <div class="stack-chips">
+        <span class="chip">PostgreSQL</span><span class="chip">pg (node-postgres)</span><span class="chip">pg_trgm</span>
+      </div>
+      <span class="chip--layer">Интеграции</span>
+      <div class="stack-chips">
+        <span class="chip">Telegram Bot API</span><span class="chip">VIN-декодер (WMI/VDS)</span>
+      </div>
+    </div>
+
+    <div class="devtools-section">
+      <h4>Схема базы данных</h4>
+      <div class="schema-table">
+        <div class="schema-table__name">vehicles</div>
+        <div class="schema-table__cols"><b>id</b> uuid · make · model · year_from/to · engine_code · vin_wmi · vin_vds_pattern</div>
+      </div>
+      <div class="schema-table">
+        <div class="schema-table__name">parts</div>
+        <div class="schema-table__cols"><b>id</b> uuid · sku · oem_number · category · brand · price_cents · stock_qty</div>
+      </div>
+      <div class="schema-table">
+        <div class="schema-table__name">compatibility</div>
+        <div class="schema-table__cols"><b>id</b> uuid · part_id → parts · vehicle_id → vehicles</div>
+      </div>
+      <div class="schema-table">
+        <div class="schema-table__name">orders / order_items</div>
+        <div class="schema-table__cols"><b>id</b> uuid · order_number · customer_name · phone · total_cents · status</div>
+      </div>
+      <div class="schema-table">
+        <div class="schema-table__name">vin_requests</div>
+        <div class="schema-table__cols"><b>id</b> uuid · vin · name · phone · part_needed · telegram_notified</div>
+      </div>
+    </div>
+
+    <div class="devtools-section">
+      <h4>API-эндпоинты</h4>
+      <div class="api-row"><span class="api-method api-method--get">GET</span><span class="api-path">/api/parts</span></div>
+      <div class="api-desc" style="margin-bottom:8px;">Фильтр каталога: category, brand, q, vehicleId, sort</div>
+      <div class="api-row"><span class="api-method api-method--get">GET</span><span class="api-path">/api/vin/:vin</span></div>
+      <div class="api-desc" style="margin-bottom:8px;">Резолвинг VIN → автомобиль + совместимые запчасти</div>
+      <div class="api-row"><span class="api-method api-method--post">POST</span><span class="api-path">/api/orders</span></div>
+      <div class="api-desc" style="margin-bottom:8px;">Сохранение заказа в БД + уведомление в Telegram</div>
+      <div class="api-row"><span class="api-method api-method--post">POST</span><span class="api-path">/api/orders/vin-request</span></div>
+      <div class="api-desc">Лид «Заявка на VIN-подбор» + уведомление в Telegram</div>
+    </div>
+
+    <div class="devtools-section">
+      <div class="devtools-note">
+        Этот проект — демонстрация полного цикла: продающий фронтенд, каталог с фильтрацией, VIN-виджет, корзина, серверные API-хендлеры (Node/Express) и схема PostgreSQL с таблицами <span class="mono">vehicles</span>, <span class="mono">parts</span>, <span class="mono">compatibility</span>, <span class="mono">orders</span>. Файлы бэкенда лежат в папке <span class="mono">/server</span> и готовы к подключению к реальной БД.
+      </div>
+    </div>
+
+  </div>
+</aside>
+
+<!-- ===================== TOAST ===================== -->
+<div class="toast" id="toast"></div>
+
+<script src="js/app.js"></script>
+</body>
+</html>

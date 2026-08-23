@@ -1,0 +1,19 @@
+{
+  "name": "autoparts-store-api",
+  "version": "1.0.0",
+  "description": "API backend for AutoParts Store (parts catalog, VIN lookup, orders, Telegram notifications)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "db:init": "psql \"$DATABASE_URL\" -f schema.sql"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "pg": "^8.12.0",
+    "cors": "^2.8.5"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
